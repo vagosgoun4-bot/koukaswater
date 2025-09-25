@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Successed Water — 3D Experience</title>
+  <meta name="description" content="Premium clean-water delivery for homes & villas. Swipe up to explore the 3D experience." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --bg:#0a0f1c; --ink:#e8f3ff; --muted:#a6b5c7; --accent:#46b7ff; --glass:rgba(255,255,255,0.08);
+    }
+    html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial}
+    body{margin:0;overflow:hidden}
+    a{color:var(--ink);text-decoration:none}
+    h1,h2,h3{margin:0 0 .6rem 0}
+    p{margin:.2rem 0 1rem 0;color:var(--muted)}
+
+    .nav{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;background:linear-gradient(180deg, rgba(10,15,28,.8), rgba(10,15,28,0));backdrop-filter:saturate(1.1) blur(4px);z-index:10}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:.4px}
+    .brand__logo{font-size:22px}
+    .brand__name{font-size:16px;opacity:.9}
+    .cta{padding:10px 14px;border:1px solid var(--glass);border-radius:12px;transition:transform .2s ease, background .2s ease}
+    .cta:hover{transform:translateY(-1px);background:var(--glass)}
+
+    .swipe{position:relative;height:100vh;width:100vw;overflow:hidden;perspective:1200px}
+    .panel{position:absolute;inset:0;height:100vh;width:100vw;display:grid;place-items:center;padding:88px 20px 20px 20px;transform-style:preserve-3d;will-change:transform, opacity}
+    .panel[data-active="false"]{pointer-events:none}
+
+    .panel--hero{background:radial-gradient(1200px 600px at 70% -120px, rgba(70,183,255,.25), rgba(10,15,28,0)), linear-gradient(180deg, #0a0f1c 0%, #08101e 50%, #070e1a 100%)}
+    .panel--services{background:linear-gradient(180deg, #08101e, #0a0f1c)}
+    .panel--pricing{background:radial-gradient(900px 400px at 30% -100px, rgba(70,183,255,.15), rgba(10,15,28,0)), linear-gradient(180deg, #070e1a, #0a0f1c)}
+    .panel--contact{background:linear-gradient(180deg, #0a0f1c, #070e1a)}
+
+    .hero__canvas-wrap{position:absolute;inset:0;z-index:0}
+    #scene{position:absolute;inset:0;width:100%;height:100%}
+    .hero__gloss{position:absolute;inset:0;background:radial-gradient(700px 300px at 20% -100px, rgba(255,255,255,.07), transparent)}
+    .hero__copy{position:relative;z-index:1;max-width:1100px;padding:0 20px;display:grid;gap:20px;text-align:center}
+    .hero__copy h1{font-size:clamp(28px, 5.8vw, 74px);line-height:1.03;font-weight:900}
+    .accent{color:var(--accent)}
+    .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .badges span{padding:6px 10px;background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:999px;font-size:12px;letter-spacing:.5px}
+    .btn{display:inline-block;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:transform .2s ease, background .2s ease}
+    .btn--primary{background:linear-gradient(180deg, rgba(70,183,255,.20), rgba(70,183,255,.05));box-shadow:0 10px 30px rgba(70,183,255,.12)}
+    .btn--primary:hover{transform:translateY(-2px)}
+
+    .swipe__hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:grid;place-items:center;gap:6px;opacity:.8}
+    .mouse{width:28px;height:44px;border:2px solid rgba(255,255,255,.4);border-radius:18px;display:grid;place-items:center}
+    .wheel{width:4px;height:8px;background:rgba(255,255,255,.6);border-radius:2px;animation:wheel 1.6s ease-in-out infinite}
+    @keyframes wheel{0%{transform:translateY(-6px);opacity:.2}50%{transform:translateY(0);opacity:1}100%{transform:translateY(6px);opacity:.2}}
+    .arrows{display:flex;gap:6px}
+    .arrows span{width:7px;height:7px;border-right:2px solid rgba(255,255,255,.5);border-bottom:2px solid rgba(255,255,255,.5);transform:rotate(-45deg);animation:chev 1.8s infinite}
+    .arrows span:nth-child(2){animation-delay:.2s}.arrows span:nth-child(3){animation-delay:.4s}
+    @keyframes chev{0%{opacity:0;transform:translateY(0) rotate(-45deg)}50%{opacity:1;transform:translateY(3px) rotate(-45deg)}100%{opacity:0;transform:translateY(6px) rotate(-45deg)}}
+
+    .panel__inner{max-width:1100px;width:100%;margin:0 auto;text-align:center}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+    .card{background:var(--glass);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;backdrop-filter: blur(6px);min-height:240px;display:grid;place-items:center;text-align:center}
+    .card svg{height:84px;width:auto;margin-bottom:6px}
+
+    .anim--float{animation:float 6s ease-in-out infinite}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+    .anim--wave{animation:wave 5s ease-in-out infinite}
+    @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+    .anim--pulse{animation:pulse 2.4s ease-in-out infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+    .price__glass{position:relative;max-width:760px;width:100%;padding:26px;border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);backdrop-filter: blur(10px);text-align:center}
+    .price__list{list-style:none;padding:0;margin:12px 0 14px 0;display:grid;gap:10px}
+    .price__list li{display:flex;justify-content:space-between;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.06)}
+    .note{opacity:.8}
+
+    .contact__wrap{max-width:1100px;width:100%;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+    .form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+    .form label{display:grid;gap:6px;text-align:left}
+    .form input{height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);padding:0 12px;color:var(--ink)}
+    .form button{grid-column:1 / -1;margin-top:2px}
+    .contact__side{padding:18px;border-radius:16px;background:var(--glass);border:1px solid rgba(255,255,255,.08)}
+    .contact__list{list-style:none;padding:0;margin:10px 0 0 0;display:grid;gap:6px}
+
+    .footer{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:var(--muted)}
+
+    @media (max-width: 900px){
+      .cards{grid-template-columns:1fr}
+      .contact__wrap{grid-template-columns:1fr}
+      .form{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <nav class="nav">
+      <div class="brand">
+        <span class="brand__logo">💧</span>
+        <span class="brand__name">Successed Water</span>
+      </div>
+      <a class="cta" href="#contact">Book Delivery</a>
+    </nav>
+
+    <main id="swipe" class="swipe">
+      <!-- SECTION 1: 3D HERO -->
+      <section class="panel panel--hero" data-index="0">
+        <div class="hero__canvas-wrap">
+          <canvas id="scene"></canvas>
+          <div class="hero__gloss"></div>
+        </div>
+        <div class="hero__copy">
+          <h1>Crystal-clean water,<br><span class="accent">delivered on demand</span></h1>
+          <p>Luxury villas • Homes • Sites — on Mykonos & Crete. Real-time tracking, certified quality.</p>
+          <div class="badges">
+            <span>ISO 9001</span><span>24/7</span><span>Eco Route</span>
+          </div>
+          <a class="btn btn--primary" href="#contact">Get a Quote</a>
+        </div>
+        <div class="swipe__hint">
+          <div class="mouse"><div class="wheel"></div></div>
+          <div class="hint__text">Swipe up</div>
+          <div class="arrows"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SERVICES -->
+      <section class="panel panel--services" data-index="1">
+        <div class="panel__inner">
+          <h2>What we deliver</h2>
+          <p>Ultra-clean water for bath, cleaning, pools & cisterns. Fast dispatch. Tamper-proof seals.</p>
+          <div class="cards">
+            <article class="card">
+              <!-- Truck SVG -->
+              <svg class="anim anim--float" viewBox="0 0 256 128" xmlns="http://www.w3.org/2000/svg" fill="none">
+                <rect x="4" y="44" width="160" height="48" rx="10" fill="#3fb8ff" opacity=".8"/>
+                <rect x="164" y="56" width="88" height="36" rx="8" fill="#79d0ff" opacity=".9"/>
+                <rect x="174" y="64" width="30" height="20" rx="4" fill="#0a0f1c"/>
+                <circle cx="64" cy="102" r="14" fill="#0a0f1c"/>
+                <circle cx="64" cy="102" r="6" fill="#9ccfff"/>
+                <circle cx="200" cy="102" r="14" fill="#0a0f1c"/>
+                <circle cx="200" cy="102" r="6" fill="#9ccfff"/>
+                <path d="M8 48h152" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+              </svg>
+              <h3>Smart Tanker</h3>
+              <p>GPS-tracked routes, on-site flow meters & instant e-receipt.</p>
+            </article>
+            <article class="card">
+              <!-- Waves SVG -->
+              <svg class="anim anim--wave" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" fill="none">
+                <path d="M0 60 Q 30 30 60 60 T 120 60 T 180 60 T 240 60" stroke="#46b7ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M0 80 Q 30 50 60 80 T 120 80 T 180 80 T 240 80" stroke="#9edcff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+              </svg>
+              <h3>Pool Fill</h3>
+              <p>Shock-free fills with controlled pressure & anti-splash system.</p>
+            </article>
+            <article class="card">
+              <!-- Shield SVG -->
+              <svg class="anim anim--pulse" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" fill="none">
+                <path d="M60 6 L104 20 V66c0 30-18 56-44 66C34 122 16 96 16 66V20L60 6z" fill="#46b7ff" opacity=".9"/>
+                <path d="M36 72 l16 16 32-40" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>Certified Clean</h3>
+              <p>Periodic lab tests & sealed lines for assured purity.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: PRICING -->
+      <section class="panel panel--pricing" data-index="2">
+        <div class="price__glass">
+          <h2>Transparent pricing</h2>
+          <ul class="price__list">
+            <li><span>Base delivery (up to 5 m³)</span><strong>€—</strong></li>
+            <li><span>Extra per m³</span><strong>€—</strong></li>
+            <li><span>Night dispatch (22:00–06:00)</span><strong>+€—</strong></li>
+            <li><span>Pool fill (pressure-controlled)</span><strong>€—</strong></li>
+          </ul>
+          <p class="note">Ask for your area. We optimize for shortest eco-route.</p>
+          <a class="btn btn--primary" href="#contact">Request exact quote</a>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CONTACT -->
+      <section class="panel panel--contact" id="contact" data-index="3">
+        <div class="contact__wrap">
+          <div>
+            <h2>Book your water</h2>
+            <form class="form" onsubmit="return false;">
+              <label>
+                <span>Name</span>
+                <input type="text" placeholder="Your name" />
+              </label>
+              <label>
+                <span>Location</span>
+                <input type="text" placeholder="Mykonos / Rethymno / ..." />
+              </label>
+              <label>
+                <span>Volume (m³)</span>
+                <input type="number" min="1" step="1" placeholder="10" />
+              </label>
+              <label>
+                <span>Phone</span>
+                <input type="tel" placeholder="+30 ..." />
+              </label>
+              <button class="btn btn--primary">Send Request</button>
+            </form>
+          </div>
+          <div class="contact__side">
+            <h3>Support</h3>
+            <p>WhatsApp/Viber available. Avg response &lt; 5 min.</p>
+            <ul class="contact__list">
+              <li>📞 +30 6X XXX XXXX</li>
+              <li>📧 hello@successedwater.gr</li>
+              <li>📍 Mykonos • Crete</li>
+            </ul>
+          </div>
+        </div>
+        <footer class="footer">
+          <small>© <span id="year"></span> Successed Water — All rights reserved.</small>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Three.js via CDN -->
+  <script src="https://unpkg.com/three@0.157.0/build/three.min.js"></script>
+  <script>
+    // 3D scene: glossy water droplet
+    const canvas = document.getElementById('scene');
+    let renderer, scene, camera, droplet, rafId;
+    function init3D(){
+      renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 5);
+
+      const light1 = new THREE.DirectionalLight(0x88ccff, 1.1); light1.position.set(2,3,4); scene.add(light1);
+      const light2 = new THREE.DirectionalLight(0xffffff, 0.6); light2.position.set(-3,-2,1); scene.add(light2);
+      const amb = new THREE.AmbientLight(0x88aaff, .35); scene.add(amb);
+
+      const geo = new THREE.IcosahedronGeometry(1.15, 4); geo.scale(0.95, 1.15, 0.95);
+      const mat = new THREE.MeshPhysicalMaterial({ color: 0x3fb8ff, roughness: 0.05, metalness: 0.15, transmission: 0.88, thickness: 1.2, clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 1.2 });
+      droplet = new THREE.Mesh(geo, mat); scene.add(droplet);
+
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(20,20), new THREE.MeshBasicMaterial({color:0x0a0f1c}));
+      plane.position.z = -5; scene.add(plane);
+
+      addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); });
+      (function animate(){ droplet.rotation.y += 0.004; droplet.rotation.x = Math.sin(performance.now()*0.0005)*0.12; renderer.render(scene, camera); rafId = requestAnimationFrame(animate); })();
+    }
+    if (canvas) init3D();
+
+    // 3D swipe-up navigation between panels
+    const panels = [...document.querySelectorAll('.panel')];
+    let index = 0; let isAnimating = false;
+    function setActive(i, instant=false){
+      index = Math.max(0, Math.min(panels.length-1, i));
+      panels.forEach((p, k) => p.dataset.active = (k === index));
+      panels.forEach((p, k) => {
+        const offset = k - index; const z = -Math.abs(offset) * 200; const ry = offset * -4; const ty = offset * 100;
+        p.style.transition = instant ? 'none' : 'transform 900ms cubic-bezier(.2,.8,.2,1), opacity 900ms ease';
+        p.style.transform = `translate3d(0, ${ty}vh, ${z}px) rotateX(${ry}deg)`; p.style.opacity = (k === index) ? 1 : 0.25;
+      });
+      document.body.style.overflow = 'hidden';
+    }
+    function go(delta){ if(isAnimating) return; const target = index + (delta>0 ? 1 : -1); if(target < 0 || target >= panels.length) return; isAnimating = true; setActive(target); setTimeout(()=>{ isAnimating = false; }, 950); }
+    let touchStartY = 0, touchEndY = 0;
+    addEventListener('wheel', (e)=>{ if(Math.abs(e.deltaY) < 10) return; go(e.deltaY); }, {passive:true});
+    addEventListener('touchstart', (e)=>{ touchStartY = e.touches[0].clientY; }, {passive:true});
+    addEventListener('touchmove', (e)=>{ touchEndY = e.touches[0].clientY; }, {passive:true});
+    addEventListener('touchend', ()=>{ const dy = touchStartY - touchEndY; if(Math.abs(dy) > 30){ go(dy); } });
+    setActive(0, true);
+
+    const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
